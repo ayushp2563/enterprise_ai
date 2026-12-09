@@ -28,7 +28,9 @@ export function DashboardHeader() {
     <header className="border-b bg-background">
       <div className="flex h-16 items-center px-6 justify-between">
         <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold">Enterprise AI Assistant</h1>
+          <p className="text-xl font-bold" aria-label="Enterprise AI Assistant">
+            Enterprise AI Assistant
+          </p>
           <p className="text-sm text-muted-foreground">
             {user.role === 'company_admin' ? 'Admin Dashboard' : 
              user.role === 'hr_manager' ? 'HR Dashboard' : 
@@ -36,7 +38,7 @@ export function DashboardHeader() {
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
+        <nav className="flex items-center gap-4" aria-label="Main navigation">
           <Button variant="ghost" asChild>
             <a href="/qa">Ask Questions</a>
           </Button>
@@ -48,9 +50,13 @@ export function DashboardHeader() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+              <Button
+                variant="ghost"
+                className="relative h-10 w-10 rounded-full"
+                aria-label={`Open account menu for ${user.full_name}`}
+              >
                 <Avatar>
-                  <AvatarFallback>{initials}</AvatarFallback>
+                  <AvatarFallback aria-hidden="true">{initials}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
@@ -77,7 +83,7 @@ export function DashboardHeader() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
+        </nav>
       </div>
     </header>
   );

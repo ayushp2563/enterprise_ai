@@ -1,3 +1,5 @@
+export type IngestionStatus = "pending" | "processing" | "ready" | "failed";
+
 export interface Document {
     id: number;
     company_id: number;
@@ -11,6 +13,7 @@ export interface Document {
     created_at: string;
     updated_at: string;
     uploaded_by: number;
+    ingestion_status?: IngestionStatus;
 }
 
 export interface DocumentUploadRequest {

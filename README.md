@@ -1,5 +1,7 @@
 # Enterprise AI Assistant
 
+![CI](https://github.com/ayushp2563/enterprise_ai/actions/workflows/ci.yml/badge.svg)
+
 AI-Powered Enterprise Assistant with RAG (Retrieval-Augmented Generation) and Workflow Automation built with FastAPI, Groq Cloud, and PostgreSQL.
 
 ## 🎯 Features
@@ -198,9 +200,35 @@ pip install -r requirements.txt
 
 ### Run Tests
 
+**Backend** (uses mocked auth/LLM/HR services; no live Groq key required):
+
 ```bash
+export $(grep -v '^#' .env.example | xargs)  # or copy .env.example to .env
 pytest tests/ -v --cov=app
 ```
+
+**Frontend:**
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm run typecheck
+npm run build
+```
+
+GitHub Actions runs the same checks on push and pull requests (see `.github/workflows/ci.yml`).
+
+### Accessibility
+
+Public pages are checked with axe-core and Playwright:
+
+```bash
+cd frontend
+npm run a11y:audit
+```
+
+See [docs/accessibility.md](docs/accessibility.md) for audit scope and findings.
 
 ### View Logs
 

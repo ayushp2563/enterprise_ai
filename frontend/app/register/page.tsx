@@ -54,15 +54,20 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8">
+    <main
+      id="main-content"
+      className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8"
+    >
       <Card className="w-full max-w-2xl">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Register your company</CardTitle>
+          <CardTitle className="text-2xl font-bold" id="register-heading">
+            Register your company
+          </CardTitle>
           <CardDescription>
             Create a new workspace for your organization
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} aria-labelledby="register-heading">
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 col-span-2">
@@ -161,13 +166,16 @@ export default function RegisterPage() {
             </Button>
             <div className="text-sm text-center text-muted-foreground">
               Already have an account?{' '}
-              <Link href="/login" className="text-primary hover:underline">
+              <Link
+                href="/login"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
                 Sign in
               </Link>
             </div>
           </CardFooter>
         </form>
       </Card>
-    </div>
+    </main>
   );
 }
