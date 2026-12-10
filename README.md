@@ -1,28 +1,29 @@
-# Enterprise AI Assistant
+# Enterprise AI Platform
 
 ![CI](https://github.com/ayushp2563/enterprise_ai/actions/workflows/ci.yml/badge.svg)
 
-AI-Powered Enterprise Assistant with RAG (Retrieval-Augmented Generation) and Workflow Automation built with FastAPI, Groq Cloud, and PostgreSQL.
+Document Q&A platform with RAG, built with FastAPI, LangChain, SentenceTransformers and PostgreSQL with pgvector. Answers come back with source citations. Personal project; runs locally with Docker Compose.
 
 ## 🎯 Features
 
-- **RAG-Powered Q&A**: Answer questions using internal documents with source citations
-- **Document Ingestion**: Support for PDF, DOCX, TXT, and Markdown files
-- **Vector Search**: Fast similarity search using PostgreSQL with pgvector
-- **LLM Integration**: Powered by Groq Cloud's llama-3.3-70b-versatile model
-- **Workflow Automation**: 
-  - Automated ticket creation
-  - Report summarization
-- **REST API**: FastAPI-based API with authentication
-- **Security**: API key authentication and input sanitization
+- **RAG Q&A**: Questions are answered from ingested documents, and responses include source citations
+- **Document ingestion**: PDF, DOCX, TXT, and Markdown files are split into chunks with LangChain and embedded with SentenceTransformers
+- **Vector search**: Embeddings are stored in PostgreSQL with pgvector, and retrieval uses similarity search
+- **LLM**: Answers are generated with Groq (`llama-3.3-70b-versatile` by default)
+- **REST API**: FastAPI endpoints for document Q&A, with pytest tests
+- **Access control**: JWT login, three roles (`company_admin`, `hr_manager`, `employee`), and `require_role` checks in `app/security/auth.py`
+- **Workflow helpers**: Ticket creation and report summarization (these routes still accept the legacy API key)
+- **Web UI**: Next.js app in `frontend/` with login and admin, HR, and employee pages. Docker Compose starts PostgreSQL and the API; run the UI from `frontend/` separately
 
 ## 🛠️ Tech Stack
 
 - **Backend**: Python 3.11, FastAPI
-- **LLM**: Groq Cloud (llama-3.3-70b-versatile)
-- **Database**: PostgreSQL 16 with pgvector extension
-- **Embeddings**: SentenceTransformers (all-MiniLM-L6-v2)
-- **Deployment**: Docker & Docker Compose
+- **Chunking**: LangChain `RecursiveCharacterTextSplitter`
+- **LLM**: Groq (`llama-3.3-70b-versatile`)
+- **Database**: PostgreSQL 16 with pgvector
+- **Embeddings**: SentenceTransformers (`all-MiniLM-L6-v2`)
+- **Local runtime**: Docker Compose (PostgreSQL and the API)
+- **UI**: Next.js in `frontend/`
 
 ## 📋 Prerequisites
 
@@ -34,7 +35,8 @@ AI-Powered Enterprise Assistant with RAG (Retrieval-Augmented Generation) and Wo
 ### 1. Clone and Setup
 
 ```bash
-cd /Users/ayush/.gemini/antigravity/scratch/enterprise-ai-assistant
+git clone https://github.com/ayushp2563/enterprise_ai.git
+cd enterprise_ai
 ```
 
 ### 2. Configure Environment
@@ -51,6 +53,8 @@ GROQ_API_KEY=your_groq_api_key_here
 API_KEY=your_secure_api_key_here
 SECRET_KEY=your_secret_key_here
 ```
+
+`SECRET_KEY` signs JWTs. `API_KEY` is only for the legacy workflow routes.
 
 ### 3. Start Services
 
@@ -87,28 +91,49 @@ Once running, visit:
 
 ### Authentication
 
-All API endpoints (except `/health` and `/`) require an API key in the header:
+`POST /api/auth/login` checks the email and password and returns a JWT access token and a refresh token. Document, query, user, and HR routes expect that access token:
+
+```bash
+Authorization: Bearer <access_token>
+```
+
+`/` and `/health` do not require a token. Workflow routes (`/api/workflows/execute`) still accept the legacy API key:
 
 ```bash
 X-API-Key: your_api_key_here
+```
+
+Login:
+
+```bash
+curl -X POST "http://localhost:8000/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "you@example.com",
+    "password": "your_password"
+  }'
 ```
 
 ### Key Endpoints
 
 #### 1. Upload Document
 
+Requires `company_admin` or `hr_manager`.
+
 ```bash
 curl -X POST "http://localhost:8000/api/documents/upload" \
-  -H "X-API-Key: your_api_key_here" \
+  -H "Authorization: Bearer <access_token>" \
   -F "file=@document.pdf" \
   -F "title=Company Policy"
 ```
 
 #### 2. Query Documents (RAG)
 
+Any of the three roles can call this after login.
+
 ```bash
 curl -X POST "http://localhost:8000/api/query/" \
-  -H "X-API-Key: your_api_key_here" \
+  -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
   -d '{
     "question": "What is our vacation policy?",
@@ -117,6 +142,8 @@ curl -X POST "http://localhost:8000/api/query/" \
 ```
 
 #### 3. Create Ticket (Workflow)
+
+This route still uses the legacy API key.
 
 ```bash
 curl -X POST "http://localhost:8000/api/workflows/execute" \
@@ -150,39 +177,47 @@ curl -X POST "http://localhost:8000/api/workflows/execute" \
 
 #### 5. List Documents
 
+Any logged-in role. Results are limited to that user's company.
+
 ```bash
 curl -X GET "http://localhost:8000/api/documents/" \
-  -H "X-API-Key: your_api_key_here"
+  -H "Authorization: Bearer <access_token>"
 ```
 
 ## 🏗️ Project Structure
 
 ```
-enterprise-ai-assistant/
+enterprise_ai/
 ├── app/
-│   ├── main.py                    # FastAPI application
-│   ├── config.py                  # Configuration management
-│   ├── models/                    # Pydantic models
+│   ├── main.py
+│   ├── config.py
+│   ├── models/
+│   │   ├── auth.py                  # company_admin, hr_manager, employee
 │   │   ├── documents.py
 │   │   └── workflows.py
-│   ├── services/                  # Business logic
-│   │   ├── document_ingestion.py  # Text extraction & chunking
-│   │   ├── vector_store.py        # PostgreSQL pgvector
-│   │   ├── llm_service.py         # Groq Cloud integration
-│   │   ├── rag_engine.py          # RAG orchestration
-│   │   └── workflow_automation.py # Workflow execution
-│   ├── api/                       # API routes
+│   ├── services/
+│   │   ├── auth_service.py          # JWT access and refresh tokens
+│   │   ├── document_ingestion.py    # LangChain chunking, SentenceTransformers
+│   │   ├── vector_store.py          # PostgreSQL pgvector
+│   │   ├── llm_service.py           # Groq
+│   │   ├── rag_engine.py            # RAG and source citations
+│   │   └── workflow_automation.py
+│   ├── api/
+│   │   ├── auth.py                  # login
 │   │   ├── query.py
 │   │   ├── documents.py
-│   │   └── workflows.py
-│   └── security/                  # Authentication
-│       └── auth.py
+│   │   ├── users.py
+│   │   ├── hr.py
+│   │   └── workflows.py             # legacy API key
+│   └── security/
+│       └── auth.py                  # get_current_user, require_role
+├── frontend/                        # Next.js UI
 ├── docker/
 │   ├── Dockerfile
 │   └── docker-compose.yml
 ├── scripts/
-│   └── init_db.py                 # Database initialization
-├── tests/                         # Test files
+│   └── init_db.py
+├── tests/
 ├── requirements.txt
 ├── .env.example
 └── README.md
@@ -250,29 +285,21 @@ docker-compose up -d
 docker-compose exec app python scripts/init_db.py
 ```
 
-## 🔒 Security Notes
+## 🔒 Security
 
-This implementation includes **basic security**:
-- API key authentication
-- Input sanitization
-- Rate limiting (configured, not enforced in code)
+Login (`POST /api/auth/login`) returns a JWT access token. `get_current_user` in `app/security/auth.py` accepts that bearer token, requires token type `access`, and loads the active user.
 
-For production use, consider adding:
-- JWT tokens with expiration
-- Role-based access control (RBAC)
-- HTTPS/TLS encryption
-- Database connection pooling
-- Advanced rate limiting middleware
-- Audit logging
+Users have one of three roles: `company_admin`, `hr_manager`, and `employee`.
 
-## 🎓 Why This Project?
+`require_role(*allowed_roles)` in `app/security/auth.py` returns 403 when the caller's role is not in the allowed set. Route dependencies in the same file enforce fixed sets:
 
-This project demonstrates key skills for an **IBM Entry-Level AI Engineer**:
+- `require_admin` allows `company_admin` (update or deactivate a user)
+- `require_hr_or_admin` allows `company_admin` or `hr_manager` (document upload and delete, HR routes, inviting users)
+- `get_current_user` allows any of the three roles after login (document Q&A and listing documents)
 
-✅ **Full-stack AI fundamentals** - RAG, LLM integration, vector search  
-✅ **Cloud-ready architecture** - Docker, microservices, REST APIs  
-✅ **Production practices** - Logging, error handling, security  
-✅ **Collaboration-ready** - Clean code, documentation, testing  
+`require_role` is the checker for an explicit list of roles. `require_admin` and `require_hr_or_admin` repeat that check for their fixed sets, and those are the dependencies the routes use.
+
+Workflow routes still accept the legacy `X-API-Key` header through `verify_api_key`. A `rate_limit_per_minute` setting exists in config and is not applied on requests.
 
 ## 📝 License
 
@@ -280,10 +307,11 @@ MIT License - feel free to use this for your portfolio!
 
 ## 🤝 Contributing
 
-This is a portfolio project, but suggestions are welcome! Open an issue or submit a pull request.
+This is a personal project. Suggestions are welcome. Open an issue or submit a pull request.
 
-## 📧 Contact
+## Author
 
-Built as a resume project for AI/ML engineering roles.
-# enterprise_ai
-# enterprise_ai
+Ayush Prajapati
+
+- Portfolio: https://prajapatiayush.in
+- GitHub: https://github.com/ayushp2563
