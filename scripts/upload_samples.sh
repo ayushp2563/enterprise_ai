@@ -5,8 +5,8 @@
 
 set -e
 
-API_URL="http://localhost:8000"
-API_KEY="f26132af20929f7f182d2b8c982818b0dbc036667ffe9ab42a27832df39b1e20"
+API_URL="${API_URL:-http://localhost:8000}"
+API_KEY="${API_KEY:?Set API_KEY to the value in your local .env}"
 
 echo "📤 Uploading sample documents to Enterprise AI Assistant"
 echo "========================================================="

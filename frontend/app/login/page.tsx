@@ -34,15 +34,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <main
+      id="main-content"
+      className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100"
+    >
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
+          <CardTitle className="text-2xl font-bold" id="login-heading">
+            Welcome back
+          </CardTitle>
           <CardDescription>
             Enter your credentials to access your account
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} aria-labelledby="login-heading">
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -76,13 +81,16 @@ export default function LoginPage() {
             </Button>
             <div className="text-sm text-center text-muted-foreground">
               Don't have an account?{' '}
-              <Link href="/register" className="text-primary hover:underline">
+              <Link
+                href="/register"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
                 Register your company
               </Link>
             </div>
           </CardFooter>
         </form>
       </Card>
-    </div>
+    </main>
   );
 }

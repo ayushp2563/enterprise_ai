@@ -26,14 +26,27 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
+      <main
+        id="main-content"
+        className="flex items-center justify-center min-h-screen bg-background"
+        aria-busy="true"
+      >
+        <p className="sr-only" role="status">
+          Loading workspace
+        </p>
+        <div
+          className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"
+          aria-hidden="true"
+        />
+      </main>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen relative overflow-hidden">
+    <main
+      id="main-content"
+      className="flex flex-col items-center justify-center min-h-screen relative overflow-hidden"
+    >
       {/* Decorative background blobs */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/20 blur-[120px] animate-pulse-glow" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] rounded-full bg-purple-500/20 blur-[100px] animate-float animation-delay-2000" />
@@ -64,18 +77,22 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-24 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+        <section aria-labelledby="features-heading" className="mt-24 animate-fade-in-up" style={{ animationDelay: '0.4s' }}>
+          <h2 id="features-heading" className="sr-only">
+            Product features
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="glass-panel p-8 rounded-2xl text-left hover:bg-white/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-2 group cursor-default">
-            <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-primary group-hover:text-primary-foreground shadow-lg shadow-primary/20">
+            <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-primary group-hover:text-primary-foreground shadow-lg shadow-primary/20" aria-hidden="true">
               <MessageSquare className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-semibold mb-3 tracking-tight" style={{ fontFamily: 'var(--font-outfit), sans-serif' }}>AI-Powered Q&A</h3>
+            <h3 className="text-xl font-semibold mb-3 tracking-tight" style={{ fontFamily: 'var(--font-outfit), sans-serif' }}>AI-Powered Q&amp;A</h3>
             <p className="text-muted-foreground leading-relaxed">
               Get instant, highly accurate answers to complex policy questions backed by confidence scoring and source citations.
             </p>
           </div>
           <div className="glass-panel p-8 rounded-2xl text-left hover:bg-white/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-2 group cursor-default">
-            <div className="h-12 w-12 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-purple-600 group-hover:text-white shadow-lg shadow-purple-500/20">
+            <div className="h-12 w-12 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-purple-600 group-hover:text-white shadow-lg shadow-purple-500/20" aria-hidden="true">
               <Shield className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-semibold mb-3 tracking-tight" style={{ fontFamily: 'var(--font-outfit), sans-serif' }}>Multi-Tenant Security</h3>
@@ -84,7 +101,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="glass-panel p-8 rounded-2xl text-left hover:bg-white/5 dark:hover:bg-white/5 transition-all duration-300 hover:-translate-y-2 group cursor-default">
-            <div className="h-12 w-12 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-orange-600 group-hover:text-white shadow-lg shadow-orange-500/20">
+            <div className="h-12 w-12 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 group-hover:bg-orange-600 group-hover:text-white shadow-lg shadow-orange-500/20" aria-hidden="true">
               <Bell className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-semibold mb-3 tracking-tight" style={{ fontFamily: 'var(--font-outfit), sans-serif' }}>HR Escalation</h3>
@@ -92,8 +109,9 @@ export default function HomePage() {
               Intelligent automatic routing and escalation for sensitive or unusual queries seamlessly handled by human HR staff.
             </p>
           </div>
-        </div>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

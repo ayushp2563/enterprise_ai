@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/a11y-results.json
 
 # next.js
 /.next/

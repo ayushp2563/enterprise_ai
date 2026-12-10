@@ -134,6 +134,17 @@
   * {
     @apply border-border;
   }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     /* Soft global mesh gradient effect, stronger in light mode, subtle in dark */

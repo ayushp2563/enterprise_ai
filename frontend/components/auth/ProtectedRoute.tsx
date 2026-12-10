@@ -32,8 +32,14 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="flex items-center justify-center min-h-screen" aria-busy="true">
+        <p className="sr-only" role="status">
+          Loading your session
+        </p>
+        <div
+          className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"
+          aria-hidden="true"
+        />
       </div>
     );
   }

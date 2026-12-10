@@ -35,7 +35,7 @@ export function InviteEmployee() {
       { email, full_name: fullName, role },
       {
         onSuccess: (data) => {
-          const link = `${window.location.origin}/accept-invitation?token=${data.invitation_token}`;
+          const link = `${window.location.origin}/accept-invitation?token=${data.token}`;
           setInvitationLink(link);
           toast.success(`Invitation sent to ${email}`);
           
@@ -93,6 +93,7 @@ export function InviteEmployee() {
                   variant="outline"
                   size="icon"
                   onClick={copyToClipboard}
+                  aria-label={copied ? "Invitation link copied" : "Copy invitation link"}
                 >
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>
@@ -135,8 +136,8 @@ export function InviteEmployee() {
 
               <div className="space-y-2">
                 <Label htmlFor="role">Role *</Label>
-                <Select value={role} onValueChange={(value: any) => setRole(value)} disabled={isPending}>
-                  <SelectTrigger>
+                <Select value={role} onValueChange={(value: 'employee' | 'hr_manager') => setRole(value)} disabled={isPending}>
+                  <SelectTrigger id="role" aria-label="Employee role">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
